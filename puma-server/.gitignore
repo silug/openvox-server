@@ -1,0 +1,5 @@
+/vendor/
+/.bundle/
+/Gemfile.lock
+/benchmark/work/
+/benchmark/results/raw/
