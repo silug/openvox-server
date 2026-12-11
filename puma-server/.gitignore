@@ -3,3 +3,4 @@
 /Gemfile.lock
 /benchmark/work/
 /benchmark/results/raw/
+/benchmark/results/heap4g/

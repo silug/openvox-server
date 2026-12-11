@@ -22,7 +22,7 @@ plan: read the [limits](#limits) before quoting any number.
 | Host | VM, 6 vCPU AMD EPYC-Turin, 29 GB RAM, Fedora, kernel 7.3.6 |
 | OpenVox | 9.3.0 (the `ruby/puppet` submodule; both servers load the same tree) |
 | Puma server | MRI 4.0.10, Puma 8.2.0, cluster mode, 1 thread per worker, `preload_app!` |
-| JRuby server | openvox-server 9.3.1-SNAPSHOT from this branch's base, `lein trampoline run` (dev mode), JRuby 10.1.3.1, OpenJDK 25.0.5.1, `-Xms2g -Xmx2g` (the packaged default) |
+| JRuby server | openvox-server 9.3.1-SNAPSHOT from this branch's base, `lein trampoline run` (dev mode), JRuby 10.1.3.1, OpenJDK 25.0.5.1. Effective JVM flags (read from the running process): `-XX:+UseG1GC -Xms1G -Xmx2G` (project.clj's dev defaults; the packaged default is `-Xms2g -Xmx2g`), default tiered JIT |
 | Workload | 23 nodes with certificates, facts from a real agent; three roles of 104, 370 and 411 resources (Forge apache, mysql, firewall, ssh, chrony, motd modules + Hiera) |
 
 ## Method
@@ -69,14 +69,14 @@ Raw per-run JSON (including per-endpoint latency) is written to
 * **Warm-up.** JRuby's third run was within 4.3 % of its first at every
   size (identical at size 1), so the 240 s warm-up reached a plateau.
 * **Server-side compile time.** The servers' own "Compiled catalog … in N
-  seconds" log lines agree with the client-side catalog latency: over the
+  seconds" log lines agree with the client-side catalog latency at the median: over the
   last 1000 compiles at size 4, JRuby p50 0.40 s / p95 0.57 s, Puma (YJIT
   off) p50 0.23 s / p95 0.28 s. The gap is in catalog compilation, not in
   TLS or the HTTP layer.
-* **Heap.** With a 4 GiB heap at size 4 (two runs), JRuby did 8.23 and
-  8.58 runs/s, no better than with 2 GiB (9.25); heap size was not the
-  limit. PSS was 2.3–2.4 GiB, lower than with 2 GiB, because the JVM
-  touched less of the larger heap: PSS mostly measures heap reservation.
+* **Heap.** At size 4 with `-Xms4g -Xmx4g` (two runs, flags confirmed in
+  the running process), JRuby did 9.58 and 9.72 runs/s (run p50 ~835 ms),
+  4–5 % more than the 9.25 runs/s with a 2 GiB maximum, at a PSS of about
+  4.5 GiB. A larger heap does not close the gap.
 * **Scaling.** From 1 to 4 workers Puma YJIT scaled 3.65× and JRuby 2.87×
   on 6 vCPUs. JRuby's latency grew with size (run p50 590 → 866 ms) while
   Puma's stayed flat (294 → 308 ms).
@@ -144,5 +144,5 @@ Raw per-run JSON (including per-endpoint latency) is written to
 * Puma ran with one thread per worker, so a slow request (a large file
   download, a slow function) blocks its worker, as a slow request holds a
   JRuby instance.
-* The memory comparison is at a fixed 2 GiB JVM heap: the JVM's PSS
-  reflects its heap reservation as much as live data.
+* The memory comparison is at a 2 GiB maximum JVM heap; how much of it
+  is live data was not measured.

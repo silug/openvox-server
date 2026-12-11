@@ -8,9 +8,11 @@ REPO="$(cd "${HERE}/../.." && pwd)"
 WORK="$(cd "${1:?usage: run-jruby.sh WORK_DIR}" && pwd)"; shift
 HEAP="${JRUBY_HEAP:-2g}"
 cd "${REPO}"
-# Same heap as the packaged default (-Xms2g -Xmx2g); trampoline so the JVM
-# running the server is the only JVM.
+# Same heap as the packaged default (-Xms2g -Xmx2g). project.clj puts its
+# own -Xms/-Xmx after JVM_OPTS, so the heap must be set through
+# PUPPETSERVER_HEAP_SIZE. trampoline so the JVM running the server is the
+# only JVM.
 export LEIN_JVM_OPTS="${LEIN_JVM_OPTS:-}"
-export JVM_OPTS="-Xms${HEAP} -Xmx${HEAP}"
+export PUPPETSERVER_HEAP_SIZE="${HEAP}"
 exec lein trampoline run -m puppetlabs.trapperkeeper.main -- \
   --config "${WORK}/jruby/conf.d" --bootstrap-config "${REPO}/dev/bootstrap.cfg" "$@"
