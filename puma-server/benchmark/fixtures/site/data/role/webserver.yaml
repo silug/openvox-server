@@ -1,0 +1,8 @@
+---
+profile::web::vhosts:
+  www.example.test:   { port: 443, docroot: /srv/www/www }
+  api.example.test:   { port: 443, docroot: /srv/www/api }
+  admin.example.test: { port: 443, docroot: /srv/www/admin }
+  static.example.test: { port: 443, docroot: /srv/www/static }
+  blog.example.test:  { port: 443, docroot: /srv/www/blog }
+profile::base::allowed_ports: [22, 80, 443, 9100]

@@ -1,0 +1,22 @@
+---
+profile::base::admins:
+  alice: { uid: 2001, shell: /bin/bash }
+  bob:   { uid: 2002, shell: /bin/zsh }
+  carol: { uid: 2003, shell: /bin/bash }
+  dave:  { uid: 2004, shell: /bin/bash }
+profile::base::sysctl_settings:
+  net.ipv4.ip_forward: 0
+  net.ipv4.tcp_syncookies: 1
+  net.core.somaxconn: 4096
+  vm.swappiness: 10
+  kernel.kptr_restrict: 2
+  fs.protected_hardlinks: 1
+profile::base::allowed_ports: [22, 9100]
+chrony::servers:
+  - 0.pool.ntp.org
+  - 1.pool.ntp.org
+  - 2.pool.ntp.org
+ssh::server_options:
+  PasswordAuthentication: 'no'
+  PermitRootLogin: 'no'
+  X11Forwarding: 'no'

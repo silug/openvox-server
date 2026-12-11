@@ -1,0 +1,5 @@
+<%- | String $role, Hash $os, Integer $cpus, String $mem | -%>
+This host is managed by OpenVox.
+Role: <%= $role %>
+OS:   <%= $os['name'] %> <%= $os['release']['full'] %> (<%= $os['family'] %>)
+CPUs: <%= $cpus %>, memory: <%= $mem %>

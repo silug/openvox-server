@@ -1,0 +1,6 @@
+---
+profile::db::databases:
+  app:       { user: app,       password: 'not-a-secret-1' }
+  reporting: { user: reporting, password: 'not-a-secret-2' }
+  billing:   { user: billing,   password: 'not-a-secret-3' }
+profile::base::allowed_ports: [22, 3306, 9100]

@@ -1,0 +1,5 @@
+<%- | Hash $settings | -%>
+# Managed by OpenVox
+<% $settings.keys.sort.each |$k| { -%>
+<%= $k %> = <%= $settings[$k] %>
+<% } -%>
