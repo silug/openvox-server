@@ -8,7 +8,7 @@
 #   ruby loadgen.rb dump --url https://localhost:8141 --work WORK_DIR --node NAME
 #
 # Each virtual agent loops over its nodes using that node's client
-# certificate over a keep-alive TLS connection. In "agent" mode one
+# certificate over a new TLS connection per run, kept alive within the run. In "agent" mode one
 # iteration is what `puppet agent -t` sends: node, pluginfacts and plugin
 # file_metadatas, catalog, report. In "catalog" mode it is the catalog POST
 # only.
@@ -145,8 +145,9 @@ when 'run'
   threads = Array.new(conc) do |t|
     mine = nodes.select.with_index { |_, i| i % conc == t }
     mine = [nodes[t % nodes.size]] if mine.empty?
-    Thread.new do
-      conns = {}
+    # Block-local variables: `node`, `http` and `res` also exist at the top
+    # level of this script, and threads must not share them.
+    Thread.new do |; i, now, node, http, started, res, finished|
       i = 0
       loop do
         now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
@@ -154,10 +155,12 @@ when 'run'
 
         node = mine[i % mine.size]
         i += 1
-        conns[node[:name]] ||= connect(uri, node, ca_file)
+        http = nil
         begin
           started = now
-          res = agent_run(conns[node[:name]], node, opts[:mode])
+          # Like an agent: a new TLS connection per run, kept alive within it.
+          http = connect(uri, node, ca_file)
+          res = agent_run(http, node, opts[:mode])
           finished = Process.clock_gettime(Process::CLOCK_MONOTONIC)
           # Only count runs that started after warmup and ended before the stop time.
           if started >= stop_warmup && finished <= stop_at
@@ -167,10 +170,10 @@ when 'run'
         rescue StandardError => e
           samples << ['error', 0, 0]
           warn "#{node[:name]}: #{e.class}: #{e.message}"
-          conns.delete(node[:name])&.finish rescue nil # rubocop:disable Style/RescueModifier
+        ensure
+          http&.finish if http&.started?
         end
       end
-      conns.each_value { |c| c.finish rescue nil } # rubocop:disable Style/RescueModifier
     end
   end
   threads.each(&:join)
