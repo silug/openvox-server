@@ -1,0 +1,216 @@
+{
+  "environment": {
+    "cpu": "AMD EPYC-Turin Processor",
+    "cpus": 6,
+    "mem_gb": 29,
+    "kernel": "7.3.6-300.fc45.x86_64",
+    "mri": "ruby 4.0.10 (2026-11-19 revision a704b7cd95) +PRISM [x86_64-linux]",
+    "java": "openjdk version 25.0.5.1 2026-11-17",
+    "openvox": "9.3.0",
+    "mode": "agent",
+    "duration_s": 60,
+    "repeats": 3,
+    "jruby_warmup_s": 240,
+    "puma_warmup_s": 60
+  },
+  "results": [
+    {
+      "server": "jruby",
+      "size": 1,
+      "concurrency": 2,
+      "repeats": 3,
+      "runs_per_s": 3.22,
+      "runs_per_s_min": 3.22,
+      "runs_per_s_max": 3.22,
+      "run_p50_ms": 590,
+      "run_p95_ms": 829,
+      "catalog_p50_ms": 325,
+      "catalog_p95_ms": 390,
+      "pss_mib": 1571,
+      "first_catalog_s": 17.0,
+      "errors": 0,
+      "loadgen_cpu_s": 1.14,
+      "per_repeat_runs_per_s": [
+        3.217,
+        3.217,
+        3.217
+      ]
+    },
+    {
+      "server": "puma-yjit",
+      "size": 1,
+      "concurrency": 2,
+      "repeats": 3,
+      "runs_per_s": 6.47,
+      "runs_per_s_min": 6.45,
+      "runs_per_s_max": 6.67,
+      "run_p50_ms": 294,
+      "run_p95_ms": 450,
+      "catalog_p50_ms": 168,
+      "catalog_p95_ms": 264,
+      "pss_mib": 256,
+      "first_catalog_s": 2.5,
+      "errors": 0,
+      "loadgen_cpu_s": 1.95,
+      "per_repeat_runs_per_s": [
+        6.45,
+        6.467,
+        6.667
+      ]
+    },
+    {
+      "server": "puma",
+      "size": 1,
+      "concurrency": 2,
+      "repeats": 3,
+      "runs_per_s": 4.77,
+      "runs_per_s_min": 4.73,
+      "runs_per_s_max": 4.83,
+      "run_p50_ms": 387,
+      "run_p95_ms": 591,
+      "catalog_p50_ms": 280,
+      "catalog_p95_ms": 524,
+      "pss_mib": 189,
+      "first_catalog_s": 1.5,
+      "errors": 0,
+      "loadgen_cpu_s": 1.35,
+      "per_repeat_runs_per_s": [
+        4.767,
+        4.833,
+        4.733
+      ]
+    },
+    {
+      "server": "jruby",
+      "size": 2,
+      "concurrency": 4,
+      "repeats": 3,
+      "runs_per_s": 5.65,
+      "runs_per_s_min": 5.57,
+      "runs_per_s_max": 5.68,
+      "run_p50_ms": 686,
+      "run_p95_ms": 1035,
+      "catalog_p50_ms": 391,
+      "catalog_p95_ms": 622,
+      "pss_mib": 1811,
+      "first_catalog_s": 16.6,
+      "errors": 0,
+      "loadgen_cpu_s": 2.05,
+      "per_repeat_runs_per_s": [
+        5.567,
+        5.683,
+        5.65
+      ]
+    },
+    {
+      "server": "puma-yjit",
+      "size": 2,
+      "concurrency": 4,
+      "repeats": 3,
+      "runs_per_s": 12.65,
+      "runs_per_s_min": 12.58,
+      "runs_per_s_max": 12.68,
+      "run_p50_ms": 304,
+      "run_p95_ms": 509,
+      "catalog_p50_ms": 170,
+      "catalog_p95_ms": 246,
+      "pss_mib": 422,
+      "first_catalog_s": 2.6,
+      "errors": 0,
+      "loadgen_cpu_s": 3.8,
+      "per_repeat_runs_per_s": [
+        12.683,
+        12.65,
+        12.583
+      ]
+    },
+    {
+      "server": "puma",
+      "size": 2,
+      "concurrency": 4,
+      "repeats": 3,
+      "runs_per_s": 8.92,
+      "runs_per_s_min": 8.9,
+      "runs_per_s_max": 9.15,
+      "run_p50_ms": 401,
+      "run_p95_ms": 712,
+      "catalog_p50_ms": 247,
+      "catalog_p95_ms": 337,
+      "pss_mib": 305,
+      "first_catalog_s": 1.5,
+      "errors": 0,
+      "loadgen_cpu_s": 2.68,
+      "per_repeat_runs_per_s": [
+        8.9,
+        8.917,
+        9.15
+      ]
+    },
+    {
+      "server": "jruby",
+      "size": 4,
+      "concurrency": 8,
+      "repeats": 3,
+      "runs_per_s": 9.25,
+      "runs_per_s_min": 8.92,
+      "runs_per_s_max": 9.3,
+      "run_p50_ms": 866,
+      "run_p95_ms": 1253,
+      "catalog_p50_ms": 478,
+      "catalog_p95_ms": 756,
+      "pss_mib": 2799,
+      "first_catalog_s": 17.5,
+      "errors": 0,
+      "loadgen_cpu_s": 3.48,
+      "per_repeat_runs_per_s": [
+        8.917,
+        9.25,
+        9.3
+      ]
+    },
+    {
+      "server": "puma-yjit",
+      "size": 4,
+      "concurrency": 8,
+      "repeats": 3,
+      "runs_per_s": 23.63,
+      "runs_per_s_min": 23.38,
+      "runs_per_s_max": 23.67,
+      "run_p50_ms": 308,
+      "run_p95_ms": 635,
+      "catalog_p50_ms": 184,
+      "catalog_p95_ms": 294,
+      "pss_mib": 761,
+      "first_catalog_s": 2.6,
+      "errors": 0,
+      "loadgen_cpu_s": 7.22,
+      "per_repeat_runs_per_s": [
+        23.383,
+        23.667,
+        23.633
+      ]
+    },
+    {
+      "server": "puma",
+      "size": 4,
+      "concurrency": 8,
+      "repeats": 3,
+      "runs_per_s": 16.7,
+      "runs_per_s_min": 15.98,
+      "runs_per_s_max": 17.47,
+      "run_p50_ms": 422,
+      "run_p95_ms": 942,
+      "catalog_p50_ms": 262,
+      "catalog_p95_ms": 494,
+      "pss_mib": 539,
+      "first_catalog_s": 2.2,
+      "errors": 0,
+      "loadgen_cpu_s": 5.12,
+      "per_repeat_runs_per_s": [
+        17.467,
+        16.7,
+        15.983
+      ]
+    }
+  ]
+}

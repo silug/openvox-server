@@ -12,6 +12,7 @@
 #   PUMA_WARMUP=60           ... before measuring Puma
 #   SERVERS="jruby puma-yjit puma"
 #   MODE=agent               loadgen mode (agent|catalog)
+#   JAVA_CMD=/path/to/java   JVM for the JRuby server (Leiningen honours it)
 #
 # Concurrency (virtual agents) is 2 x size so the server is always busy.
 set -euo pipefail
@@ -79,7 +80,7 @@ start_server() { # $1 kind, $2 size; echoes port
 cat > "${OUT}/environment.json" <<EOF
 {"cpu": "$(lscpu | sed -n 's/^Model name: *//p')", "cpus": $(nproc),
  "mem_gb": $(free -g | awk '/^Mem:/ {print $2}'), "kernel": "$(uname -r)",
- "mri": "$(ruby -v)", "java": "$(java -version 2>&1 | head -1 | tr -d '"')",
+ "mri": "$(ruby -v)", "java": "$("${JAVA_CMD:-java}" -version 2>&1 | head -1 | tr -d '"')",
  "openvox": "$(cd "${HERE}/../../ruby/puppet" && git describe --tags)",
  "mode": "${MODE}", "duration_s": ${DURATION}, "repeats": ${REPEATS},
  "jruby_warmup_s": ${JRUBY_WARMUP}, "puma_warmup_s": ${PUMA_WARMUP}}
