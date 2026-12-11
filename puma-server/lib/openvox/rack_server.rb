@@ -49,10 +49,7 @@ module OpenVox
     def self.app
       cfg = config
       authorizer = Authorizer.from_file(cfg.auth_conf)
-      ca_proxy = if cfg.ca_url
-                   CAProxy.new(cfg.ca_url, ssl_cert: Puppet[:hostcert], ssl_key: Puppet[:hostprivkey],
-                                           ca_file: Puppet[:localcacert])
-                 end
+      ca_proxy = (CAProxy.new(cfg.ca_url, ca_file: Puppet[:localcacert]) if cfg.ca_url)
       app = App.new(authorizer: authorizer,
                     handler: Handler.new,
                     revocation: Revocation.new(Puppet[:hostcrl]),

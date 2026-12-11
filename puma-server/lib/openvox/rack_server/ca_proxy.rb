@@ -6,33 +6,44 @@ require 'uri'
 
 module OpenVox
   module RackServer
-    # Forwards /puppet-ca/v1/* to a separate CA service (an openvox-server CA
-    # or another implementation of the same API) after local authorization.
+    # Forwards the agent bootstrap endpoints of /puppet-ca/v1 to a separate
+    # CA service (an openvox-server CA or another implementation of the same
+    # API), after local authorization.
     #
-    # The CA sees requests as coming from this server's certificate, not the
-    # agent's, so only endpoints that the CA itself treats as unauthenticated
-    # (certificate, CRL, certificate_request) behave identically through the
-    # proxy. Point CA administration tools at the CA directly.
+    # Only endpoints that a CA serves without a client certificate are
+    # forwarded: fetching certificates and the CRL, and submitting or
+    # fetching a certificate request. The proxy presents no client
+    # certificate, so the CA never acts on this server's identity for an
+    # agent. Everything else under /puppet-ca (renewal, expirations, status,
+    # signing, cleaning) answers 404: agents and tools must talk to the CA
+    # directly for those.
     class CAProxy
-      def initialize(ca_url, ssl_cert:, ssl_key:, ca_file:)
+      FORWARDED = %r{\A/puppet-ca/v1/(?:certificate|certificate_request|certificate_revocation_list)/[^/]+\z}
+
+      def initialize(ca_url, ca_file:)
         @uri = URI(ca_url)
-        @ssl_cert = ssl_cert
-        @ssl_key = ssl_key
         @ca_file = ca_file
       end
 
+      def forwards?(method, path)
+        %w[GET PUT].include?(method) && FORWARDED.match?(path)
+      end
+
       def call(env)
+        unless forwards?(env['REQUEST_METHOD'], env['PATH_INFO'])
+          return [404, { 'content-type' => 'text/plain' },
+                  ["Not Found: #{env['PATH_INFO']} is not proxied to the certificate authority"]]
+        end
+
         target = @uri.dup
         target.path = File.join(@uri.path, env['PATH_INFO'])
         target.query = env['QUERY_STRING'] unless env['QUERY_STRING'].to_s.empty?
 
-        request = Net::HTTPGenericRequest.new(env['REQUEST_METHOD'],
-                                              %w[PUT POST].include?(env['REQUEST_METHOD']),
-                                              env['REQUEST_METHOD'] != 'HEAD',
-                                              target.request_uri)
+        put = env['REQUEST_METHOD'] == 'PUT'
+        request = put ? Net::HTTP::Put.new(target.request_uri) : Net::HTTP::Get.new(target.request_uri)
         request['content-type'] = env['CONTENT_TYPE'] if env['CONTENT_TYPE']
         request['accept'] = env['HTTP_ACCEPT'] if env['HTTP_ACCEPT']
-        request.body = env['rack.input'].read if request.request_body_permitted?
+        request.body = env['rack.input'].read if put
 
         response = http.request(request)
         headers = {}
@@ -51,8 +62,6 @@ module OpenVox
           conn.use_ssl = true
           conn.verify_mode = OpenSSL::SSL::VERIFY_PEER
           conn.ca_file = @ca_file
-          conn.cert = OpenSSL::X509::Certificate.new(File.read(@ssl_cert))
-          conn.key = OpenSSL::PKey.read(File.read(@ssl_key))
         end
         conn.open_timeout = 10
         conn.read_timeout = 60

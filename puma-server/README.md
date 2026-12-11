@@ -20,7 +20,7 @@ This server replaces those parts:
 | `max-requests-per-instance` | `OPENVOX_MAX_REQUESTS_PER_WORKER`: the worker exits after its response and Puma starts a new one |
 | `Puppet::Server::Master#handleRequest` | `OpenVox::RackServer::Handler` (same `Puppet::Network::HTTP::Handler` interface) |
 | Environment cache flush in every JRuby | `DELETE /puppet-admin-api/v1/environment-cache` bumps a generation file that every worker checks per request |
-| Built-in CA | No CA: `/puppet-ca/v1/*` is proxied to `OPENVOX_CA_URL` (for example an openvox-server CA) |
+| Built-in CA | No CA: the agent bootstrap endpoints of `/puppet-ca/v1/` are forwarded to `OPENVOX_CA_URL` (for example an openvox-server CA) |
 
 OpenVox, OpenFact, Hiera and resource_api are loaded from the same git
 submodules under `../ruby` that openvox-server uses, so both servers run
@@ -31,7 +31,12 @@ identical Ruby code.
 * `/puppet/v3/*`: everything OpenVox's own v3 API serves (catalog, node,
   facts, file_content, file_metadata(s), file_bucket_file, report,
   environments)
-* `/puppet-ca/v1/*`: proxied, only if `OPENVOX_CA_URL` is set
+* `GET`/`PUT` `/puppet-ca/v1/{certificate,certificate_request,certificate_revocation_list}/<name>`:
+  forwarded only if `OPENVOX_CA_URL` is set, over HTTPS verified against
+  `localcacert`, without presenting any client certificate (so the CA
+  applies its own unauthenticated rules). Every other CA endpoint
+  (`certificate_status`, `certificate_renewal`, `sign`, `clean`, `expirations`, ...)
+  returns 404: agents renew and admins manage certificates against the CA directly
 * `/status/v1/simple`, `/status/v1/services` (minimal)
 * `DELETE /puppet-admin-api/v1/environment-cache` (all environments, even
   with `?environment=`)
@@ -84,7 +89,7 @@ host must already have a certificate from the CA.
 |---|---|---|
 | `OPENVOX_CONFDIR`, `OPENVOX_CODEDIR`, `OPENVOX_VARDIR`, `OPENVOX_LOGDIR`, `OPENVOX_RUNDIR` | OpenVox defaults | Directory overrides |
 | `OPENVOX_AUTH_CONF` | `/etc/puppetlabs/puppetserver/conf.d/auth.conf` | `auth.conf` to enforce |
-| `OPENVOX_CA_URL` | unset (CA endpoints 404) | CA to proxy `/puppet-ca/v1/*` to |
+| `OPENVOX_CA_URL` | unset (CA endpoints 404) | CA to forward the agent bootstrap endpoints to |
 | `OPENVOX_WORKERS` | CPUs - 1, between 1 and 4 | Worker processes (concurrent compiles) |
 | `OPENVOX_MAX_REQUESTS_PER_WORKER` | `0` (never recycle) | Recycle a worker after this many requests |
 | `OPENVOX_BIND_HOST`, `OPENVOX_BIND_PORT` | `0.0.0.0`, `8140` | Listen address |
